@@ -6,7 +6,9 @@ Required properties:
 - reg : 	physical base address of the mailbox and length of
 		memory mapped region.
 - #mbox-cells:	Common mailbox binding property to identify the number
-		of cells required for the mailbox specifier. Should be 1.
+		of cells required for the mailbox specifier. Must be 0 or 1.
+		Use 0 to omit the channel argument; the hardware supports
+		only one channel.
 
 Optional properties:
 - interrupts :		interrupt number. The interrupt specifier format
@@ -33,8 +35,9 @@ Mailbox client
 ===============
 The common mailbox binding properties "mboxes" and the optional "mbox-names"
 can be used. Each value of the mboxes property should contain a phandle to
-the mailbox controller device node and second argument is the channel index.
-It must be 0 (hardware support only one channel). The equivalent "mbox-names"
+the mailbox controller device node. If #mbox-cells is 1, the second argument
+is the channel index and must be 0 (hardware supports only one channel).
+If #mbox-cells is 0, only the phandle is needed. The equivalent "mbox-names"
 property value can be used to give a name to the communication channel to be
 used by the client user.
 

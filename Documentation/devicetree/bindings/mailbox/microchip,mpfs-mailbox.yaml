@@ -35,7 +35,12 @@ properties:
     maxItems: 1
 
   "#mbox-cells":
-    const: 1
+    description:
+      The controller provides a single channel. 0 omits the channel
+      argument, while 1 keeps the legacy channel index.
+    enum:
+      - 0
+      - 1
 
 required:
   - compatible
