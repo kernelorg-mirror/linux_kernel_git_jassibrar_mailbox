@@ -408,6 +408,15 @@ int mbox_bind_client(struct mbox_chan *chan, struct mbox_client *cl)
 }
 EXPORT_SYMBOL_GPL(mbox_bind_client);
 
+static bool mbox_match_controller_fwnode(struct mbox_controller *mbox,
+					 struct fwnode_handle *fwnode)
+{
+	if (mbox->fwnode)
+		return mbox->fwnode == fwnode;
+
+	return device_match_fwnode(mbox->dev, fwnode);
+}
+
 /**
  * mbox_request_channel - Request a mailbox channel.
  * @cl: Identity of the client requesting the channel.
@@ -463,7 +472,7 @@ struct mbox_chan *mbox_request_channel(struct mbox_client *cl, int index)
 	scoped_guard(mutex, &con_mutex) {
 		chan = ERR_PTR(-EPROBE_DEFER);
 		list_for_each_entry(mbox, &mbox_cons, node) {
-			if (device_match_fwnode(mbox->dev, fwspec.fwnode)) {
+			if (mbox_match_controller_fwnode(mbox, fwspec.fwnode)) {
 				if (mbox->fw_xlate) {
 					chan = mbox->fw_xlate(mbox, &fwspec);
 					if (!IS_ERR(chan))
